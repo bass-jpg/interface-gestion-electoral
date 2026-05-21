@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conseil Constitutionnel - Système d'Arbitrage des Candidatures</title>
+    <!-- Tailwind CSS pour un design moderne et rapide -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome pour les icônes (Gavel, Files, Users, etc.) -->
+     <style>
+    /* ==========================================================================
+       1. VARIABLES & PERSONNALISATION DE LA BARRE DE DÉFILEMENT (SCROLLBAR)
+       ========================================================================== */
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+        background: #f1f5f9; /* slate-100 */
+    }
+    ::-webkit-scrollbar-thumb {
+        background: #cbd5e1; /* slate-300 */
+        border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8; /* slate-400 */
+    }
+
+    /* ==========================================================================
+       2. RE-STYLISATION DES INPUTS DE SÉLECTION DE DATE (DATEPICKER)
+       ========================================================================== */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%23f97316" class="bi bi-calendar-event" viewBox="0 0 16 16"><path d="M11 6.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5 .5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zM11 11a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5 .5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zM7 6.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5 .5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zM7 11a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5 .5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zM3 6.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5 .5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1z"/></svg>');
+        cursor: pointer;
+        padding: 5px;
+    }
+
+    /* ==========================================================================
+       3. ANIMATIONS FLUIDES POUR LE CHANGEMENT D'ONGLET
+       ========================================================================== */
+    section {
+        animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* ==========================================================================
+       4. SÉCURITÉ DE SELECTION & AMBIANCE INSTITUTIONNELLE
+       ========================================================================== */
+    /* Empêche la sélection accidentelle du texte sur les boutons de navigation */
+    nav button {
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    /* Effet d'ombrage premium au survol des lignes du tableau de suivi */
+    tr.hover\:bg-slate-50:hover {
+        box-shadow: inset 4px 0 0 0 #f97316; /* Ligne orange discrète à gauche au survol */
+        transition: all 0.15s ease-in-out;
+    }
+
+    /* Style focus personnalisé pour tous les champs */
+    input:focus {
+        box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.15) !important;
+    }
+</style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- En-tête Solennel (Barre supérieure) -->
+    <header class="bg-slate-950 text-white border-b-4 border-orange-500 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4 text-center sm:text-left">
+                <div class="bg-orange-500 text-slate-950 p-3 rounded-lg shadow-inner">
+                    <i class="fa-solid fa-gavel text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black tracking-wide uppercase">République du Sénégal</h1>
+                    <p class="text-xs text-orange-400 font-medium tracking-widest uppercase">Conseil Constitutionnel • Greffe des Élections</p>
+                </div>
+            </div>
+            <div class="text-center sm:text-right hidden md:block">
+                <p class="text-xs text-slate-400">Système Automatisé de Contrôle</p>
+                <p class="text-sm font-semibold text-slate-200">Loi Constitutionnelle - Art. LO-115</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation par Onglets -->
+    <nav class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 flex gap-2">
+            <button onclick="switchTab('dashboard')" id="btn-tab-dashboard" 
+                    class="px-5 py-4 font-semibold text-sm flex items-center gap-2 border-b-2 border-orange-500 text-orange-600 transition-all">
+                <i class="fa-solid fa-chart-pie"></i> Tableau de bord
+            </button>
+            <button onclick="switchTab('candidat')" id="btn-tab-candidat" 
+                    class="px-5 py-4 font-semibold text-sm flex items-center gap-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-all">
+                <i class="fa-solid fa-user-plus"></i> Déposer un Dossier
+            </button>
+            <button onclick="switchTab('liste')" id="btn-tab-liste" 
+                    class="px-5 py-4 font-semibold text-sm flex items-center gap-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-all">
+                <i class="fa-solid fa-list-check"></i> Suivi des Candidatures
+            </button>
+        </div>
+    </nav>
+
+    <!-- Contenu Principal Unique -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6">
+
+        <!-- ================= ONGLET 1 : TABLEAU DE BORD ================= -->
+        <section id="tab-dashboard" class="space-y-6">
+            <!-- Grille des Statistiques Importantes -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Dossiers</p>
+                        <h3 id="stat-total" class="text-2xl font-black text-slate-900 mt-1">--</h3>
+                    </div>
+                    <div class="text-slate-400 text-2xl bg-slate-50 p-3 rounded-lg"><i class="fa-solid fa-folder-open"></i></div>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Candidatures Validées</p>
+                        <h3 id="stat-valide" class="text-2xl font-black text-emerald-600 mt-1">--</h3>
+                    </div>
+                    <div class="text-emerald-500 text-2xl bg-emerald-50 p-3 rounded-lg"><i class="fa-solid fa-circle-check"></i></div>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-rose-600 uppercase tracking-wider">Candidatures Rejetées</p>
+                        <h3 id="stat-rejet" class="text-2xl font-black text-rose-600 mt-1">--</h3>
+                    </div>
+                    <div class="text-rose-500 text-2xl bg-rose-50 p-3 rounded-lg"><i class="fa-solid fa-circle-xmark"></i></div>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-amber-600 uppercase tracking-wider">En cours d'Arbitrage</p>
+                        <h3 id="stat-attente" class="text-2xl font-black text-amber-600 mt-1">--</h3>
+                    </div>
+                    <div class="text-amber-500 text-2xl bg-amber-50 p-3 rounded-lg"><i class="fa-solid fa-hourglass-half"></i></div>
+                </div>
+            </div>
+
+            <!-- Message d'accueil / Rappel des Directives Constitutionnelles -->
+            <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-xl p-6 border-l-8 border-orange-500 shadow-sm">
+                <h4 class="text-lg font-bold flex items-center gap-2 text-orange-400">
+                    <i class="fa-solid fa-scale-balanced"></i> Plateforme de Contrôle de Conformité Électorale
+                </h4>
+                <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                    Conformément aux dispositions du Code Électoral, le moteur d'arbitrage vérifie de manière stricte l'âge des candidats (minimum 35 ans), l'exclusivité de leur nationalité sénégalaise, ainsi que la validité des signatures de parrainages reçues par croisement direct avec l'échantillon du fichier électoral de référence fourni.
+                </p>
+            </div>
+        </section>
+
+        <!-- ================= ONGLET 2 : FORMULAIRE DE DÉPÔT ================= -->
+        <section id="tab-candidat" class="hidden max-w-3xl mx-auto bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="bg-slate-950 text-white px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base">Enregistrement & Arbitrage Automatique</h3>
+                    <p class="text-xs text-slate-400">Saisie de l'état civil et dépôt simultané des fichiers de contrôle</p>
+                </div>
+                <i class="fa-solid fa-user-shield text-slate-600 text-xl"></i>
+            </div>
+            
+            <form id="form-candidat" class="p-6 space-y-5" enctype="multipart/form-data">
+                <!-- Section 1 : État Civil -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-id-card text-orange-500 mr-1"></i> Numéro d'Identification National (NIN)
+                    </label>
+                    <input type="text" name="nin" required maxlength="13" placeholder="Ex: 1234567890123"
+                        class="w-full border border-slate-300 rounded-lg p-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all">
+                    <p class="text-[11px] text-slate-400 mt-1">Le NIN doit être unique pour chaque candidat inscrit.</p>
+                </div>
+
+                <!-- Ligne d'identité réparée et complétée -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Prénom(s)</label>
+                        <input type="text" name="prenom" required placeholder="Ex: Mouhamadou Bachir"
+                            class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nom</label>
+                        <input type="text" name="nom" required placeholder="Ex: Sow"
+                            class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all">
+                    </div>
+                </div>
+
+                <!-- Section 2 : Conditions d'éligibilité -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Date de Naissance</label>
+                        <input type="date" name="date_naissance" required
+                               class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nationalité déclarée</label>
+                        <input type="text" name="nationalite" value="Sénégalaise" required
+                               class="w-full border border-slate-300 rounded-lg p-2.5 text-sm bg-slate-50 font-semibold text-slate-800 border-l-4 border-orange-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <hr class="border-slate-200 my-4">
+
+                <!-- Section 3 : Chargement des bases CSV -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Fichier Électoral -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-users text-blue-600"></i> Fichier Électoral (.csv)
+                        </label>
+                        <input type="file" name="fichier_electoral" accept=".csv" required
+                               class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-200 cursor-pointer">
+                        <p class="text-[11px] text-slate-400 mt-1.5">Fichier global servant à authentifier l'existence des NIN.</p>
+                    </div>
+
+                    <!-- Fichier Parrainages du Candidat -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-csv text-emerald-600"></i> Parrainages Candidat (.csv)
+                        </label>
+                        <input type="file" name="fichier_parrainage" accept=".csv" required
+                               class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-emerald-100 file:text-emerald-700 hover:file:bg-emerald-200 cursor-pointer">
+                        <p class="text-[11px] text-slate-400 mt-1.5">Fichier contenant la liste des signataires du candidat.</p>
+                    </div>
+                </div>
+
+                <!-- Soumission -->
+                <button type="submit" id="btn-soumettre" class="w-full mt-2 bg-slate-950 hover:bg-orange-600 text-white font-bold py-3 px-4 rounded-lg transition-colors duration-200 shadow flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Lancer l'Arbitrage du Dossier
+                </button>
+            </form>
+        </section>
+
+        <!-- ================= ONGLET 3 : LISTE DES RÉSULTATS ================= -->
+        <section id="tab-liste" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-200 bg-slate-50 flex items-center justify-between flex-wrap gap-4">
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">Registre Général des Candidatures</h3>
+                    <p class="text-xs text-slate-500">Statuts de conformité constitutionnelle après traitement du Greffe</p>
+                </div>
+                <button onclick="chargerCandidatures()" class="bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-bold px-3 py-2 rounded-lg transition-colors flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-rotate mr-0.5"></i> Actualiser la liste
+                </button>
+            </div>
+
+            <!-- Tableau Responsif -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100/70 border-b border-slate-200 text-slate-400 text-[11px] uppercase tracking-wider font-bold">
+                            <th class="p-4">Identité du Candidat</th>
+                            <th class="p-4">Éligibilité de base</th>
+                            <th class="p-4">Fichier Source</th>
+                            <th class="p-4">Statut Légal</th>
+                            <th class="p-4 text-right">Décision</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-candidats-body" class="text-sm divide-y divide-slate-100">
+                        <tr>
+                            <td colspan="5" class="p-8 text-center text-slate-400 italic">
+                                <i class="fa-solid fa-circle-notch animate-spin mr-2"></i> Initialisation du registre...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="bg-slate-900 text-slate-400 text-center py-4 text-xs border-t border-slate-800">
+        <p>© 2026 Conseil Constitutionnel du Sénégal - Système Dédié de Contrôle des Parrainages.</p>
+    </footer>
+
+    <!-- Liaisons scripts -->
+    <script src="js/dashboard.js"></script>
+    <script src="js/liste.js"></script>
+    <script src="js/candidat.js"></script>
+</body>
+</html>
