@@ -1,7 +1,7 @@
 <?php
 // public/actions/recuperer_stats.php
 header('Content-Type: application/json; charset=utf-8');
-require_once __DIR__ . '/../config/database.php'; // Correction du chemin relatif d'inclusion
+require_once __DIR__ . '/../../config/database.php'; // Correction du chemin relatif d'inclusion
 
 try {
     $totalFichierGlobal = intval($pdo->query("SELECT COUNT(*) FROM electeurs_fichier_global")->fetchColumn());

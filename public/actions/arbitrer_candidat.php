@@ -51,9 +51,17 @@ try {
     $ninsTraites = []; 
 
     if (($handle = fopen($cheminFichier, "r")) !== FALSE) {
-        fgetcsv($handle, 1000, ","); 
+        // Détection automatique du séparateur CSV (, ou ;)
+        $delimiter = ",";
+        $firstLine = fgets($handle);
+        if (strpos($firstLine, ';') !== false) {
+            $delimiter = ";";
+        }
+        rewind($handle);
 
-        while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
+        fgetcsv($handle, 1000, $delimiter); 
+
+        while (($data = fgetcsv($handle, 1000, $delimiter)) !== FALSE) {
             if (!isset($data[5])) continue;
             
             $ninParrain = trim($data[5]);
@@ -72,11 +80,11 @@ try {
     }
 
     if ($parrainsValides < $seuilMin) {
-        rejeterCandidat($pdo, $candidat_id, "Nombre de parrains valides insuffisant : $parrainsValides (Minimum requis : $seuilMin).");
+        rejeterCandidat($pdo, $candidat_id, "Nombre de parrains valides insuffisant : $parrainsValides (Minimum requis : $seuilMin sur un bassin de $totalElecteurs électeurs).");
     } elseif ($parrainsValides > $seuilMax) {
         rejeterCandidat($pdo, $candidat_id, "Nombre de parrains valides excédentaire : $parrainsValides (Maximum autorisé : $seuilMax).");
     } else {
-        validerCandidat($pdo, $candidat_id);
+        validerCandidat($pdo, $candidat_id, $parrainsValides, $seuilMin, $seuilMax);
     }
 
 } catch (Exception $e) {
@@ -89,8 +97,8 @@ function rejeterCandidat($pdo, $id, $motif) {
     echo json_encode(['success' => true, 'status' => 'Rejetée', 'message' => 'Candidature arbitrée : REJETÉE. ' . $motif]);
 }
 
-function validerCandidat($pdo, $id) {
+function validerCandidat($pdo, $id, $parrainsValides, $seuilMin, $seuilMax) {
     $stmt = $pdo->prepare("UPDATE candidats SET statut_candidature = 'Acceptée', motif_rejet = NULL WHERE id = ?");
     $stmt->execute([$id]);
-    echo json_encode(['success' => true, 'status' => 'Acceptée', 'message' => 'Candidature arbitrée : VALIDÉE ET ACCEPTÉE.']);
+    echo json_encode(['success' => true, 'status' => 'Acceptée', 'message' => "Candidature arbitrée : VALIDÉE ET ACCEPTÉE. Le candidat récolte $parrainsValides parrains conformes (Seuils requis : $seuilMin - $seuilMax)."]);
 }

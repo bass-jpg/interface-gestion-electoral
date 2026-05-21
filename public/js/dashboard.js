@@ -13,10 +13,10 @@ function switchTab(tabId) {
             if (id === tabId) {
                 section.classList.remove('hidden');
                 button.classList.remove('border-transparent', 'text-slate-500');
-                button.classList.add('border-orange-500', 'text-orange-600');
+                button.classList.add('border-senegal-gold', 'text-obsidian-950', 'font-bold');
             } else {
                 section.classList.add('hidden');
-                button.classList.remove('border-orange-500', 'text-orange-600');
+                button.classList.remove('border-senegal-gold', 'text-obsidian-950', 'font-bold');
                 button.classList.add('border-transparent', 'text-slate-500');
             }
         }
